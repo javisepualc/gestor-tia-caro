@@ -59,6 +59,19 @@ class ProductoForm(forms.ModelForm):
             }),
         }
 
+    def clean_codigo(self):
+        # HU-1 criterio 2: "Validar que el código no exista previamente".
+        codigo = (self.cleaned_data.get('codigo') or '').strip()
+        if codigo:
+            qs = Producto.objects.filter(codigo__iexact=codigo)
+            if self.instance and self.instance.pk:
+                qs = qs.exclude(pk=self.instance.pk)
+            if qs.exists():
+                raise forms.ValidationError(
+                    f'Ya existe un producto con el código de barras "{codigo}" ({qs.first().nombre}).'
+                )
+        return codigo
+
     def clean_nombre(self):
         nombre = (self.cleaned_data.get('nombre') or '').strip()
         if len(nombre) < 2:

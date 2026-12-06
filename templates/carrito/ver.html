@@ -65,7 +65,7 @@
                         <tr>
                             <th>Producto</th>
                             <th>Precio Unit.</th>
-                            <th style="width: 155px;">Cantidad</th>
+                            <th class="col-cantidad">Cantidad</th>
                             <th>Subtotal</th>
                             <th class="text-end">Quitar</th>
                         </tr>
@@ -122,7 +122,7 @@
                     <div class="row g-3 align-items-end">
                         <div class="col-md-5">
                             <label class="form-label fw-bold">Medio de Pago</label>
-                            <select name="medio_pago" id="selectMedioPago" class="form-select form-select-lg" onchange="actualizarCalculoVuelto()">
+                            <select name="medio_pago" id="selectMedioPago" class="form-select form-select-lg">
                                 {% for cod, nom in medios_pago %}
                                     <option value="{{ cod }}">{{ nom }}</option>
                                 {% endfor %}
@@ -130,7 +130,7 @@
                         </div>
                         <div class="col-md-4" id="bloqueEfectivo">
                             <label class="form-label fw-bold">Efectivo Recibido ($)</label>
-                            <input type="number" name="monto_pagado" id="inputMontoPagado" class="form-control form-control-lg fw-bold" value="{{ total|floatformat:0 }}" min="{{ total|floatformat:0 }}" step="1" oninput="actualizarCalculoVuelto()">
+                            <input type="number" name="monto_pagado" id="inputMontoPagado" class="form-control form-control-lg fw-bold" value="{{ total|floatformat:0 }}" min="{{ total|floatformat:0 }}" step="1">
                         </div>
                         <div class="col-md-3" id="bloqueVuelto">
                             <div class="p-2 rounded bg-white border text-center">
@@ -160,7 +160,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
+<script nonce="{{ csp_nonce }}">
     const inputBuscar = document.getElementById('inputBuscarAjax');
     const contenedorResultados = document.getElementById('resultadosAjax');
     const csrfToken = '{{ csrf_token }}';
@@ -183,12 +183,13 @@
                     data.productos.forEach(p => {
                         const item = document.createElement('div');
                         item.className = 'list-group-item d-flex justify-content-between align-items-center';
+                        // escaparHtml evita que un nombre de producto con código HTML se ejecute (XSS)
                         item.innerHTML = `
                             <div>
-                                <div class="fw-bold">${p.nombre} <span class="badge bg-secondary">${p.codigo || ''}</span></div>
-                                <div class="small text-muted">Precio: $${parseFloat(p.precio).toLocaleString('es-CL')} · Stock: ${p.stock}</div>
+                                <div class="fw-bold">${escaparHtml(p.nombre)} <span class="badge bg-secondary">${escaparHtml(p.codigo || '')}</span></div>
+                                <div class="small text-muted">Precio: $${parseFloat(p.precio).toLocaleString('es-CL')} · Stock: ${parseInt(p.stock, 10)}</div>
                             </div>
-                            <form method="POST" action="/carrito/agregar/${p.id}/">
+                            <form method="POST" action="/carrito/agregar/${parseInt(p.id, 10)}/">
                                 <input type="hidden" name="csrfmiddlewaretoken" value="${csrfToken}">
                                 <button type="submit" class="btn btn-sm btn-success fw-bold">
                                     <i class="bi bi-plus-lg me-1"></i>Agregar
@@ -200,6 +201,17 @@
                 });
         });
     }
+
+    function escaparHtml(texto) {
+        const div = document.createElement('div');
+        div.textContent = texto;
+        return div.innerHTML;
+    }
+
+    const selectMedioPago = document.getElementById('selectMedioPago');
+    const inputMontoPagado = document.getElementById('inputMontoPagado');
+    if (selectMedioPago) selectMedioPago.addEventListener('change', actualizarCalculoVuelto);
+    if (inputMontoPagado) inputMontoPagado.addEventListener('input', actualizarCalculoVuelto);
 
     function actualizarCalculoVuelto() {
         const totalEl = document.getElementById('totalVentaValor');

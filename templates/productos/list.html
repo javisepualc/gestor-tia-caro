@@ -98,7 +98,7 @@
         <table class="table table-hover align-middle mb-0">
             <thead class="table-light">
                 <tr>
-                    <th style="width: 50px;">#</th>
+                    <th class="col-numero">#</th>
                     <th>Código / SKU</th>
                     <th>Producto</th>
                     <th>Categoría</th>
@@ -498,7 +498,7 @@
                         </div>
                         <div class="col-12">
                             <label class="form-label fw-bold">Seleccione Productos incluidos en la promoción *</label>
-                            <div class="border rounded p-3" style="max-height: 180px; overflow-y: auto;">
+                            <div class="border rounded p-3 lista-scroll">
                                 {{ descuento_form.productos }}
                             </div>
                         </div>
@@ -582,7 +582,7 @@
                         </div>
                         <div class="col-12">
                             <label class="form-label fw-bold">Productos incluidos en la promoción *</label>
-                            <div class="border rounded p-3" style="max-height: 180px; overflow-y: auto;">
+                            <div class="border rounded p-3 lista-scroll">
                                 {{ form_editar.productos }}
                             </div>
                         </div>
@@ -608,7 +608,7 @@
 
 {% block extra_js %}
 {% if modal_activo %}
-<script>
+<script nonce="{{ csp_nonce }}">
     document.addEventListener('DOMContentLoaded', function() {
         var modalEl = document.getElementById('{{ modal_activo }}');
         if (modalEl) {
@@ -619,7 +619,7 @@
 </script>
 {% endif %}
 {% if descuento_editar %}
-<script>
+<script nonce="{{ csp_nonce }}">
     document.addEventListener('DOMContentLoaded', function() {
         var modalEl = document.getElementById('editarOfertaModal');
         if (modalEl) {

@@ -7,3 +7,4 @@ env/
 .env
 staticfiles/
 .DS_Store
+secret_key.txt

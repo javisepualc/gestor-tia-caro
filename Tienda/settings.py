@@ -3,12 +3,25 @@ import os
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = os.environ.get(
-    'DJANGO_SECRET_KEY',
-    'django-insecure-v81*n-=e+t8e3wrfw2_jj8m&^b73c1=au5z3_o#jnt__4@!8y@'
-)
+# Clave secreta: nunca escrita en el código (OWASP A02 / ISO 27002 8.24).
+# Se toma de la variable de entorno DJANGO_SECRET_KEY o, si no existe,
+# de un archivo local "secret_key.txt" que se genera solo y no se sube a GitHub.
+def _cargar_secret_key():
+    clave = os.environ.get('DJANGO_SECRET_KEY', '').strip()
+    if clave:
+        return clave
+    archivo = BASE_DIR / 'secret_key.txt'
+    if not archivo.exists():
+        from django.core.management.utils import get_random_secret_key
+        archivo.write_text(get_random_secret_key())
+    return archivo.read_text().strip()
 
-DEBUG = os.environ.get('DJANGO_DEBUG', 'True').lower() in ('true', '1', 'yes')
+SECRET_KEY = _cargar_secret_key()
+
+# Modo desarrollo APAGADO por defecto: así un error o una página inexistente no
+# muestra rutas, código ni configuración interna (OWASP A05).
+# Para depurar en tu equipo: DJANGO_DEBUG=True python manage.py runserver
+DEBUG = os.environ.get('DJANGO_DEBUG', 'False').lower() in ('true', '1', 'yes')
 
 ALLOWED_HOSTS = ['*']
 
@@ -31,6 +44,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'productos.seguridad.CabecerasSeguridadMiddleware',
 ]
 
 try:
@@ -52,6 +66,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'productos.seguridad.csp_nonce',
             ],
         },
     },
@@ -110,6 +125,10 @@ USE_TZ = True
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+# Con DEBUG apagado, WhiteNoise sirve los archivos de /static sin tener que correr collectstatic
+WHITENOISE_USE_FINDERS = True
+import warnings
+warnings.filterwarnings('ignore', message='No directory at')  # aviso inofensivo de WhiteNoise si no se corrió collectstatic
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
@@ -120,3 +139,5 @@ LOGOUT_REDIRECT_URL = 'inicio'
 SESSION_COOKIE_AGE = 1800
 SESSION_SAVE_EVERY_REQUEST = True
 X_FRAME_OPTIONS = 'DENY'
+SESSION_COOKIE_HTTPONLY = True
+SECURE_CONTENT_TYPE_NOSNIFF = True

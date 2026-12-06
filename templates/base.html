@@ -69,9 +69,9 @@
                 <!-- Controles simples de letra grande, contraste y sesión -->
                 <div class="d-flex flex-wrap align-items-center gap-2">
                     <div class="btn-group btn-group-sm" role="group" aria-label="Tamaño de letra">
-                        <button type="button" class="btn btn-light fw-bold" onclick="setFontScale(1)" title="Letra normal">A</button>
-                        <button type="button" class="btn btn-light fw-bold" onclick="setFontScale(1.18)" title="Letra grande">A+</button>
-                        <button type="button" class="btn btn-light fw-bold" onclick="toggleContrast()" title="Alto contraste">
+                        <button type="button" class="btn btn-light fw-bold" data-font-scale="1" title="Letra normal">A</button>
+                        <button type="button" class="btn btn-light fw-bold" data-font-scale="1.18" title="Letra grande">A+</button>
+                        <button type="button" class="btn btn-light fw-bold" data-toggle-contrast title="Alto contraste">
                             <i class="bi bi-circle-half"></i>
                         </button>
                     </div>
@@ -137,7 +137,7 @@
     </footer>
 
     <script src="{% static 'vendor/bootstrap.bundle.min.js' %}"></script>
-    <script>
+    <script nonce="{{ csp_nonce }}">
         function setFontScale(scale) {
             document.documentElement.style.setProperty('--font-scale', scale);
             localStorage.setItem('tiacaro_font_scale', scale);
@@ -154,6 +154,14 @@
                 document.body.classList.add('high-contrast');
             }
         })();
+
+        // Botones de accesibilidad (sin onclick en línea, para cumplir la CSP)
+        document.querySelectorAll('[data-font-scale]').forEach(function(btn) {
+            btn.addEventListener('click', function() { setFontScale(btn.dataset.fontScale); });
+        });
+        document.querySelectorAll('[data-toggle-contrast]').forEach(function(btn) {
+            btn.addEventListener('click', toggleContrast);
+        });
 
         // Validación en tiempo real con colores y mensajes de alerta
         document.addEventListener('DOMContentLoaded', function() {

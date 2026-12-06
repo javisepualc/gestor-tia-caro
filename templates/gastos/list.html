@@ -226,7 +226,7 @@
 
 {% block extra_js %}
 {% if modal_activo %}
-<script>
+<script nonce="{{ csp_nonce }}">
     document.addEventListener('DOMContentLoaded', function() {
         var modalEl = document.getElementById('{{ modal_activo }}');
         if (modalEl) {

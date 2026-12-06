@@ -33,13 +33,13 @@
             </div>
         </div>
         <div class="col-md-5 text-center">
-            <img src="{% static 'img/almacen_hero.svg' %}" alt="Almacén Donde la Tía Caro" class="img-fluid rounded" style="max-height: 195px;">
+            <img src="{% static 'img/almacen_hero.svg' %}" alt="Almacén Donde la Tía Caro" class="img-fluid rounded hero-img">
         </div>
     </div>
 </div>
 
-{% if not user.is_authenticated or user.is_staff or user.is_superuser %}
-<!-- RESUMEN RÁPIDO DEL DÍA (Solo visible para la Dueña) -->
+{% if user.is_authenticated and user.is_staff or user.is_superuser %}
+<!-- RESUMEN RÁPIDO DEL DÍA (Solo visible para la Dueña: requiere sesión de administrador) -->
 <div class="kpi-strip mb-4">
     <div class="row g-0">
         <div class="col-6 col-md-3 kpi-cell">
@@ -92,7 +92,7 @@
         </div>
     </div>
 
-    {% if not user.is_authenticated or user.is_staff or user.is_superuser %}
+    {% if user.is_authenticated and user.is_staff or user.is_superuser %}
     <div class="col-md-6">
         <div class="card h-100">
             <div class="card-body p-4 d-flex justify-content-between align-items-center gap-3">

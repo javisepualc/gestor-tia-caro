@@ -410,3 +410,11 @@ footer.footer-tiacaro {
     border-top: 2px solid var(--brand-red);
     padding: 1.5rem 0;
 }
+
+/* Clases que reemplazan estilos en línea (style="..."), necesarios para la CSP */
+.hero-img { max-height: 195px; }
+.boleta-ancho { max-width: 720px; }
+.col-numero { width: 50px; }
+.col-cantidad { width: 155px; }
+.lista-scroll { max-height: 180px; overflow-y: auto; }
+.d-none-inicial { display: none; }
